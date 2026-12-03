@@ -65,10 +65,6 @@ is a hard filter, so search again without it if it doesn't find the page.
 `.tavily/` and read only the parts you need. An MCP result lands straight in your context, so keep those calls
 small.
 
-**Save copies with `-o`.** `tvly` saves the full response when you add `-o .tavily/<name>.json` to the call.
-A file you write from an MCP result is your retyping of it, not the original, so tell the user when a saved
-copy is one.
-
 **Read the results critically.** Count independent sources, not results. Treat a generated answer as a summary
 to check, never as a source.
 
