@@ -55,8 +55,6 @@ tvly extract 'https://example.com/report' -o .tavily/report.json
 python3 -c 'import json,re; t=json.load(open(".tavily/report.json"))["results"][0]["raw_content"]; [print(t[max(0,m.start()-200):m.end()+200], "\n---") for m in re.finditer("2019", t)]'
 ```
 
-Read pages with `tvly extract`, not `curl` or `wget`.
-
 **Ask for 10 results.** Set `max_results` to 10 (`--max-results 10`). **Narrow before you widen.** Filters help more than raising `max_results` further. Use `time_range` or dates for
 recent events or a stated period. Use `include_domains` when the answer lives on an official or named site; it
 is a hard filter, so search again without it if it doesn't find the page.
