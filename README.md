@@ -58,6 +58,10 @@ or `tvly login` when you only need to authenticate.
 
 It adds these skills and the hosted Tavily MCP server.
 
+It also adds one `SessionStart` hook. When a session starts, and after `/clear` or a compaction, the hook runs
+`scripts/session-start.sh`. The script prints `scripts/session-start.md`, a short note that says what the
+`tavily_search` and `tavily_extract` tools do. It makes no network calls and writes no files.
+
 ### Cursor plugin
 
 Install **Tavily** from the [Cursor Marketplace](https://cursor.com/marketplace/tavily).
