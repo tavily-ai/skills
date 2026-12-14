@@ -1,58 +1,76 @@
 ---
 name: tavily-research
 description: |
-  Research a topic in depth with Tavily. Use this skill when a question needs many sources gathered and weighed together: analysing a market, policy, technology or trend, comparing options across several criteria, reviewing the literature, or any request to research, investigate or analyze something in depth. A single fact or answer to find, even one with many clues, is a tavily-search task. For one CRM record use tavily-entity, for a table of matches use tavily-list, and for a recurring check use tavily-monitor.
+  Research a topic in depth with Tavily. Use when a question needs evidence gathered, cross-checked, and weighed across many sources: analyzing a market, policy, technology, or trend, comparing options across criteria, reviewing literature, or investigating an open-ended question in depth. Focused facts or questions answerable in a few searches belong in tavily-search. For CRM records or batch row enrichment use tavily-entity; for a deduplicated table of matching entities use tavily-list; for a recurring check use tavily-monitor.
 allowed-tools: Bash(tvly *)
 ---
 
 # Tavily research
 
-Use this when the answer has to be built from many sources. A single fact or
-answer to find is a search: follow `tavily-search` instead.
+Produce a cited, analytical report when answering well requires synthesizing
+many independent sources.
 
-Search and read pages as `tavily-search` describes. Load it only if it isn't
-loaded yet.
+## Choose the path: research agent job vs. direct search
+
+Load `tavily-search` if it isn't loaded yet.
+
+- **Narrow questions (`tavily-search`):** If the question can be answered from
+  a single fact or a couple of authoritative pages — even if phrased broadly —
+  use `tavily_search` and `tavily_extract` directly. Starting a background
+  research job for a small lookup adds unnecessary wait time.
+- **Broad or multi-source synthesis (`tavily_agent_start` — default here):**
+  Read `references/agent.md` in `tavily-search` and run a research agent job.
+  Executing wide multi-subtopic research manually in your own conversation is
+  suboptimal: dozens of searches and full-page extracts fill your context
+  window with raw noise and crowd out careful synthesis. The research job
+  gathers, cross-checks, and condenses evidence in isolated context and returns
+  grounded findings with citations.
+- **Manual / local-subagent fallback ([by-search](references/by-search.md)):**
+  Use [by-search](references/by-search.md) when `tavily_agent_start` is
+  unavailable, or when the user explicitly wants local subagents writing
+  intermediate `research_notes/` files on disk.
 
 ## Steps
 
-### 1. Ask only when the answer would change the research
+### 1. Clarify only true ambiguities
 
-Ask when a term has two meanings, the user assumed a place, or a name is two
-different entities. Otherwise start.
+Ask before starting only when a term has conflicting meanings, geography/scope
+is unstated in a way that changes the whole investigation, or a named subject
+collides across distinct entities. Otherwise start immediately.
 
-### 2. Split the question
+### 2. Launch a research job
 
-Split into subtopics that do not overlap and that together cover the question.
-Carry the user's limits with every subtopic: dates, places, and what is out of
-scope. Use 3 subtopics when you are unsure, 4 for a comparison with separate
-criteria, 5 for separate entities, regions or domains, and more only for a
-large set.
+Call `tavily_agent_start` with a self-contained `query` (omit `entities` and
+`fields` so the job runs in `research` mode; pass `output_schema` only when the
+caller needs structured JSON instead of a written report):
 
-### 3. Research the subtopics together
+- Include the full research question, every constraint, date window, region,
+  comparison criterion, and out-of-scope boundary from the conversation.
+- If this session already ran a research job on the same topic and you are
+  extending or deepening it, pass its `session_id`; omit `session_id` for a
+  fresh topic.
 
-**With subagents:** choose a title of 3 to 6 words, create
-`research_notes/{title}/` and `reports/` in the working directory, and start
-one general-purpose subagent per subtopic in the same turn. Give each the
-subtopic, the key questions, the user's limits, the absolute path of its notes
-file, and this first step: read `references/researcher.md` at its absolute path
-next to this skill.
+Wait for completion without running parallel manual searches: if
+`tavily_agent_start` launched a background/server-side task, end your turn and
+wait for the completion notification — do **not** call `tavily_agent_status`
+while it runs. Otherwise (when it returned a JSON `job_id`), poll
+`tavily_agent_status` at its default wait as `references/agent.md` in
+`tavily-search` describes.
 
-**On your own:** run each subtopic's searches in parallel, as `tavily-search`
-describes, and extract the main sources for each. Keep the findings and their
-URLs in your context. Don't write notes files.
+### 3. Verify thin spots without redoing the job
 
-### 4. Fill thin parts, then write
+Inspect `result.text` and `result.citations` (or `result.data` and
+`result.evidence`). If a specific claim needs an exact primary-page quote or a
+narrow gap remains uncovered, run a targeted `tavily_extract` or
+`tavily_search` (or a `session_id` follow-up job for a genuinely new angle). Do
+not repeat the broad search pass yourself.
 
-Before writing, run another round for any part of the question that would
-leave its section thin.
+### 4. Write and deliver the report
 
-### 5. Write and deliver the answer
+Shape the final answer following `references/report-writer.md` — signpost
+headings that state findings, concrete figures in bold, inline `([Source](URL))`
+citations strictly from verified URLs, explicit handling of conflicting sources
+and open gaps, and a conclusion focused on implications rather than summary.
 
-Follow `references/report-writer.md`. On your own, write it once, as
-your reply. Save it to `reports/{title}.md` only when the user asked for a
-file, and then give the path after the report. With subagents, have one agent
-write `reports/{title}.md` from the notes, then give the user the full report
-in your reply, followed by its path.
-
-If this conversation already produced a report on the subject, build on it:
-research only what is new or needs checking again.
+Write the report once in your reply. Save it to `reports/{title}.md` only when
+the user asked for a file, and give the path after the report.

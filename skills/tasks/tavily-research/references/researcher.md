@@ -36,13 +36,10 @@ Search again with different words when a query is thin. Repeating the same
 query returns the same pages. For a recent topic, trust what you just
 retrieved over your training data.
 
-A subtopic usually takes about eight searches and extracts. Stop by twelve.
-
 ## When to stop
 
-- The key questions have sourced answers.
-- New searches return pages you already have.
-- You are approaching twelve calls.
+- The key questions have sourced answers from primary or independent sources.
+- Fresh query angles keep returning the same pages or add no new evidence.
 
 ## What may go in the notes
 
