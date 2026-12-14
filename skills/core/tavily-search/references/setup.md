@@ -25,6 +25,9 @@ codex mcp add tavily --url https://mcp.tavily.com/mcp/
 codex mcp login tavily
 ```
 
+Agent jobs (`tavily_agent_start` and `tavily_agent_status`) come with the
+remote server and need no setup of their own.
+
 For other clients, see the setup steps in the
 [tavily-mcp README](https://github.com/tavily-ai/tavily-mcp). Adding a server
 usually takes effect after the client restarts, so tell the user that a restart

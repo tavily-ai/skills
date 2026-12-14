@@ -17,10 +17,18 @@ run `tvly <command> --help`, or see the [API reference](https://docs.tavily.com/
 
 | You have | You need | Use |
 |---|---|---|
-| A question or topic | Sources, facts or news | Search |
-| URLs | Their content | Extract |
+| A question, fact, or a few lookups | Fast answers, snippets, or news | Search |
+| Known URLs | Their full content | Extract |
 | A site, not the exact page | The right page's URL | [Map](references/map.md) |
 | A site section | Many of its pages | [Crawl](references/crawl.md) |
+| A set to discover, a batch of entities to enrich, or a broad multi-source investigation | A sourced table or deep synthesis without flooding context | [Agent job](references/agent.md) |
+
+## Direct search vs. agent job
+
+Match the tool to the effort and context cost of the task:
+
+- **Work directly with `tavily_search` and `tavily_extract`** when you can finish in a handful of calls — checking facts, reading specific pages, grabbing a few examples, or profiling a single entity from its own site. Direct calls return in seconds. Delegating small lookups to an agent job adds minutes of background runtime for no quality gain.
+- **Offload to an agent job (`tavily_agent_start`)** when doing the work yourself would mean chaining many searches and page reads — discovering and verifying a deduplicated list across a set, filling fields across a batch of entities, or synthesizing evidence from many independent sources. Running large fan-out loops in your own conversation floods context with raw page text, burns serial turns, and loses per-cell source tracking.
 
 ## Search
 
@@ -28,8 +36,7 @@ run `tvly <command> --help`, or see the [API reference](https://docs.tavily.com/
 unless the user needs a fast answer to a simple lookup. It reaches more sources and ranks the passages that match your query.
 
 **Write queries for a search engine.** Use the names and terms you expect on the page, not the user's whole
-request. Split a question with several parts into one focused search per part. For a long written report,
-search each part separately and extract the main sources for each before you write.
+request. Split a question with several parts into one focused search per part.
 
 **Follow your leads.** When a result names a likely answer, test it right away: search that name with the
 other details you know, or extract its page. Keep a lead that fits most details until a source contradicts it; a detail you can't confirm doesn't rule it out. When a search misses,
@@ -88,7 +95,8 @@ Extract returns up to 20 URLs per call as markdown, including pages built with J
 
 ## Hand off the job
 
-When the user wants an in-depth report that needs many sources gathered and weighed, such as an analysis, a
-comparison across several criteria or an in-depth investigation, use `tavily-research` instead of your own searches.
-If it isn't installed, run `npx skills add tavily-ai/skills --skill tavily-research` and read its SKILL.md first. A
-single fact or answer to find stays here.
+- **In-depth report or multi-source analysis:** use `tavily-research` instead of chaining searches in your own loop. If it isn't installed, run `npx skills add tavily-ai/skills --skill tavily-research` and read its SKILL.md first.
+- **Deduplicated table of matches for a set:** use `tavily-list`. If it isn't installed, run `npx skills add tavily-ai/skills --skill tavily-list` and read its SKILL.md first.
+- **CRM record for a company or person, or enriching rows you already have:** use `tavily-entity`. If it isn't installed, run `npx skills add tavily-ai/skills --skill tavily-entity` and read its SKILL.md first.
+
+Focused lookups and questions answerable in a few searches stay here.
