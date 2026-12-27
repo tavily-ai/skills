@@ -671,7 +671,7 @@ pip install 'crewai[tools]'
 ```python
 import os
 from crewai import Agent, Task, Crew
-from crewai_tools import TavilySearchTool, TavilyExtractTool
+from crewai_tools import TavilySearchTool, TavilyExtractorTool
 
 os.environ["TAVILY_API_KEY"] = "your-api-key"
 
